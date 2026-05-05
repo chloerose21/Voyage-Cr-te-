@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Crète — 7 jours en famille</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<style>
+:root {
+  --azure: #0E6BA8; --azure-d: #0A1E3C; --azure-l: #A8DADC;
+  --terra: #C05C3A; --terra-l: #E8A090;
+  --sand: #F4E9D8; --sand-d: #E0CCB0;
+  --cream: #FBF7F0; --ink: #1A1208; --ink-s: #3D3020; --muted: #8A7A6A;
+  --olive: #5C6E3A; --white: #fff;
+  --radius: 14px; --radius-sm: 8px;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--cream);
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.6;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── HERO ────────────────────────────────────────────────────── */
+.hero {
+  position: relative;
+  height: 100svh;
+  min-height: 580px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 0 0 env(safe-area-inset-bottom, 0);
+}
+
+.hero-img {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  object-position: center 30%;
+}
+
+.hero-overlay {
+  position: absolute; inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(10,30,60,0.1) 0%,
+    rgba(10,30,60,0.2) 40%,
+    rgba(10,30,60,0.88) 100%
+  );
+}
+
+.hero-content {
+  position: relative;
+  padding: 0 20px 40px;
+}
+
+.hero-eyebrow {
+  font-size: 10px;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--azure-l);
+  display: block;
+  margin-bottom: 10px;
+  font-weight: 500;
+}
+
+.hero h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: 52px;
+  font-weight: 700;
+  color: #fff;
+  line-height: 0.92;
+  margin-bottom: 16px;
+}
+
+.hero h1 em { font-style: italic; color: var(--azure-l); font-weight: 400; }
+
+.hero-sub {
+  font-size: 14px;
+  font-weight: 300;
+  color: rgba(255,255,255,.8);
+  line-height: 1.6;
+  margin-bottom: 24px;
+  max-width: 320px;
+}
+
+.hero-chips {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.chip {
+  background: rgba(255,255,255,.12);
+  border: 1px solid rgba(255,255,255,.2);
+  border-radius: 10px;
+  padding: 10px 14px;
+  backdrop-filter: blur(8px);
+}
+
+.chip span {
+  display: block;
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: rgba(255,255,255,.5);
+  margin-bottom: 2px;
+}
+
+.chip strong {
+  font-size: 13px;
+  color: #fff;
+  font-weight: 500;
+}
+
+/* ── SCROLL INDICATOR ─────────────────────────────────────────── */
+.scroll-hint {
+  position: absolute;
+  bottom: 50px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  animation: bounce 2s ease-in-out infinite;
+}
+
+.scroll-hint span { font-size: 10px; color: rgba(255,255,255,.5); letter-spacing: 1px; text-transform: uppercase; }
+.scroll-hint-arrow { width: 20px; height: 20px; border-right: 1.5px solid rgba(255,255,255,.4); border-bottom: 1.5px solid rgba(255,255,255,.4); transform: rotate(45deg); }
+
+@keyframes bounce { 0%,100%{transform:translateX(-50%) translateY(0)} 50%{transform:translateX(-50%) translateY(6px)} }
+
+/* ── SECTION COMMONS ─────────────────────────────────────────── */
+.section { padding: 48px 20px; }
+.section-dark { background: var(--azure-d); color: #fff; }
+.section-sand { background: var(--sand); }
+
+.stag {
+  font-size: 9px;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--terra);
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+.stag-light { color: var(--terra-l); }
+
+.sh2 {
+  font-family: 'Playfair Display', serif;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.1;
+  margin-bottom: 16px;
+}
+
+.sh2-white { color: #fff; }
+
+/* ── INTRO ────────────────────────────────────────────────────── */
+.intro-text {
+  font-size: 15px;
+  font-weight: 300;
+  color: var(--ink-s);
+  line-height: 1.75;
+  margin-bottom: 28px;
+}
+
+.stats-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  background: var(--sand-d);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.stat-box {
+  background: var(--cream);
+  padding: 20px 16px;
+  text-align: center;
+}
+
+.stat-box .n {
+  font-family: 'Playfair Display', serif;
+  font-size: 38px;
+  font-weight: 700;
+  color: var(--terra);
+  display: block;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+
+.stat-box .l {
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ── BASE BANNER ─────────────────────────────────────────────── */
+.base-banner {
+  background: var(--azure);
+  padding: 20px;
+  border-radius: var(--radius);
+  margin-top: 24px;
+}
+
+.base-banner h3 {
+  font-size: 13px;
+  font-weight: 600;
+  color: #fff;
+  margin-bottom: 10px;
+}
+
+.base-distances {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.dist-pill {
+  background: rgba(255,255,255,.15);
+  border-radius: 100px;
+  padding: 5px 12px;
+  font-size: 11px;
+  color: var(--azure-l);
+}
+
+/* ── MAP ─────────────────────────────────────────────────────── */
+#map {
+  width: 100%;
+  height: 280px;
+  border-radius: var(--radius);
+  overflow: hidden;
+  margin-top: 20px;
+}
+
+.map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.ml {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: rgba(255,255,255,.7);
+}
+
+.ml-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* ── DAY TABS ────────────────────────────────────────────────── */
+.tabs-wrapper {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--cream);
+  border-bottom: 1px solid var(--sand-d);
+  padding: 0;
+}
+
+.tabs-scroll {
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  padding: 0 16px;
+  gap: 4px;
+}
+
+.tabs-scroll::-webkit-scrollbar { display: none; }
+
+.tab-btn {
+  flex-shrink: 0;
+  padding: 12px 14px;
+  font-size: 12px;
+  font-weight: 500;
+  font-family: 'DM Sans', sans-serif;
+  border: none;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: all .2s;
+  white-space: nowrap;
+}
+
+.tab-btn.active {
+  color: var(--terra);
+  border-bottom-color: var(--terra);
+}
+
+/* ── DAYS SECTION ────────────────────────────────────────────── */
+.days-section { padding: 0 0 48px; background: var(--cream); }
+
+.day-block { display: none; padding: 24px 20px 0; }
+.day-block.active { display: block; }
+
+.day-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.day-badge {
+  font-size: 10px;
+  font-weight: 700;
+  color: #fff;
+  padding: 4px 12px;
+  border-radius: 100px;
+  white-space: nowrap;
+}
+
+.day-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.2;
+  flex: 1;
+}
+
+.day-zone {
+  font-size: 11px;
+  color: var(--azure);
+  margin-bottom: 16px;
+  font-weight: 500;
+  letter-spacing: .5px;
+}
+
+/* ── PHOTO GALLERY ───────────────────────────────────────────── */
+.photo-gallery {
+  display: flex;
+  gap: 3px;
+  margin-bottom: 20px;
+  height: 220px;
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.photo-main {
+  flex: 1.5;
+  position: relative;
+  overflow: hidden;
+}
+
+.photo-side {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.photo-side-item {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+}
+
+.photo-single {
+  width: 100%;
+  height: 220px;
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius);
+  margin-bottom: 20px;
+}
+
+.photo-full img,
+.photo-main img,
+.photo-side-item img,
+.photo-single img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.photo-cap {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  background: linear-gradient(transparent, rgba(0,0,0,.75));
+  padding: 20px 12px 10px;
+  color: #fff;
+}
+
+.photo-cap strong { display: block; font-size: 12px; font-weight: 600; margin-bottom: 1px; }
+.photo-cap span { font-size: 10px; opacity: .8; }
+
+/* ── DAY DESCRIPTION ─────────────────────────────────────────── */
+.day-desc {
+  font-size: 14px;
+  font-weight: 300;
+  color: var(--ink-s);
+  line-height: 1.75;
+  margin-bottom: 20px;
+}
+
+/* ── SPOTS ───────────────────────────────────────────────────── */
+.spots { display: flex; flex-direction: column; gap: 0; margin-bottom: 16px; }
+
+.spot {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--sand-d);
+}
+
+.spot:last-child { border-bottom: none; }
+
+.spot-ico {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.ic-c { background: #E8F0F8; }
+.ic-n { background: #E8F3E8; }
+.ic-b { background: #E0F2F7; }
+.ic-f { background: #FFF5E8; }
+.ic-s { background: #FFF0E8; }
+
+.spot-info strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 2px;
+}
+
+.spot-info span { font-size: 11px; color: var(--muted); }
+
+/* ── TIP ─────────────────────────────────────────────────────── */
+.tip {
+  background: var(--sand);
+  border-left: 3px solid var(--terra);
+  padding: 12px 14px;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  font-size: 12px;
+  color: var(--ink-s);
+  line-height: 1.6;
+  margin-bottom: 24px;
+}
+
+.tip strong { color: var(--terra); }
+
+/* ── NAV ARROWS ─────────────────────────────────────────────── */
+.day-nav {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.nav-btn {
+  flex: 1;
+  padding: 12px;
+  border: 1.5px solid var(--sand-d);
+  border-radius: var(--radius-sm);
+  background: #fff;
+  font-size: 13px;
+  font-weight: 500;
+  font-family: 'DM Sans', sans-serif;
+  color: var(--ink);
+  cursor: pointer;
+  transition: all .2s;
+}
+
+.nav-btn:active { background: var(--sand); }
+.nav-btn.next { background: var(--terra); border-color: var(--terra); color: #fff; }
+.nav-btn:disabled { opacity: .3; cursor: default; }
+
+/* ── RESTOS ──────────────────────────────────────────────────── */
+.restos-section { padding: 48px 20px; background: var(--ink); }
+
+.resto-card {
+  background: #fff;
+  border-radius: var(--radius);
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+
+.resto-card:last-child { margin-bottom: 0; }
+
+.resto-img {
+  height: 160px;
+  overflow: hidden;
+}
+
+.resto-img img { width: 100%; height: 100%; object-fit: cover; }
+
+.resto-body { padding: 16px; }
+
+.resto-loc {
+  font-size: 9px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--terra);
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+.resto-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 8px;
+}
+
+.resto-desc {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.6;
+  margin-bottom: 12px;
+}
+
+.resto-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid var(--sand-d);
+  padding-top: 10px;
+}
+
+.resto-price { font-size: 12px; font-weight: 600; color: var(--olive); }
+.resto-stars { font-size: 13px; color: #C09020; }
+
+/* ── PRACTICAL ───────────────────────────────────────────────── */
+.prac-section { padding: 48px 20px; background: var(--sand); }
+
+.prac-card {
+  background: var(--cream);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 12px;
+}
+
+.prac-card:last-child { margin-bottom: 0; }
+
+.prac-ico { font-size: 24px; display: block; margin-bottom: 10px; }
+.prac-card h4 { font-family:'Playfair Display',serif; font-size:16px; font-weight:700; margin-bottom:10px; }
+.prac-card ul { list-style: none; }
+.prac-card ul li { font-size: 13px; color: var(--muted); padding: 4px 0; border-bottom: 1px solid var(--sand-d); }
+.prac-card ul li:last-child { border-bottom: none; }
+.prac-card ul li::before { content: "→ "; color: var(--terra); font-weight: 600; }
+
+/* ── BUDGET ──────────────────────────────────────────────────── */
+.budget-section { padding: 48px 20px; background: var(--cream); }
+
+.budget-table { width: 100%; border-collapse: collapse; margin-bottom: 24px; }
+.budget-table tr { border-bottom: 1px solid var(--sand-d); }
+.budget-table td { padding: 11px 4px; font-size: 13px; color: var(--ink-s); }
+.budget-table td:last-child { text-align: right; font-weight: 600; color: var(--ink); }
+.budget-table tr.tot td {
+  font-family: 'Playfair Display', serif;
+  font-size: 16px;
+  color: var(--terra);
+  border-bottom: none;
+  border-top: 2px solid var(--terra);
+  padding-top: 14px;
+}
+
+.budget-note {
+  background: var(--azure);
+  color: #fff;
+  padding: 20px;
+  border-radius: var(--radius);
+}
+
+.budget-note h3 {
+  font-family: 'Playfair Display', serif;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--azure-l);
+  margin-bottom: 10px;
+}
+
+.budget-note p { font-size: 13px; color: rgba(255,255,255,.85); line-height: 1.7; }
+.budget-note ul { list-style: none; margin-top: 12px; }
+.budget-note ul li { font-size: 13px; color: rgba(255,255,255,.8); padding: 3px 0; }
+.budget-note ul li::before { content: "✓ "; color: var(--azure-l); }
+
+/* ── FOOTER ──────────────────────────────────────────────────── */
+.footer {
+  background: var(--ink);
+  padding: 40px 20px calc(40px + env(safe-area-inset-bottom, 0));
+  text-align: center;
+}
+
+.footer h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: 28px;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 10px;
+}
+
+.footer h2 em { font-style: italic; color: var(--azure-l); }
+.footer p { font-size: 12px; color: rgba(255,255,255,.5); }
+
+/* ── REVEAL ──────────────────────────────────────────────────── */
+.rev { opacity: 0; transform: translateY(20px); transition: opacity .5s ease, transform .5s ease; }
+.rev.vis { opacity: 1; transform: none; }
+
+/* ── POPUP ───────────────────────────────────────────────────── */
+.leaflet-popup-content-wrapper {
+  border-radius: 10px !important;
+  box-shadow: 0 8px 30px rgba(0,0,0,.2) !important;
+  padding: 0 !important;
+  overflow: hidden;
+}
+.leaflet-popup-content { margin: 0 !important; padding: 10px !important; }
+
+/* ── SECTION TITLE HEADER ────────────────────────────────────── */
+.sec-header { margin-bottom: 24px; }
+</style>
+</head>
+<body>
+
+<!-- ── HERO ─────────────────────────────────────────────────── -->
+<section class="hero">
+  <img class="hero-img" src="https://lh3.googleusercontent.com/place-photos/AJRVUZMSnOigZsB5XOD1zgv_XDiUucb9e6TM8-CpqhuTK9L0SliG5hbf0olyCXFE12kPzH_EXdzxtjusfZxWwfc4flqvDXiqLNl1E6xnoNTELBHtX6001RrAyFH3-rsCzJiI=s1200-w800-h800" alt="Fortezza Rethymnon">
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <span class="hero-eyebrow">Guide famille · Été 2026</span>
+    <h1>La <em>Crète</em><br>en 7 jours</h1>
+    <p class="hero-sub">Knossos, lagunes turquoise, gorges sauvages, tortues de mer — depuis notre base à Rethymnon.</p>
+    <div class="hero-chips">
+      <div class="chip"><span>Base</span><strong>Rethymnon</strong></div>
+      <div class="chip"><span>Durée</span><strong>7 jours</strong></div>
+      <div class="chip"><span>Groupe</span><strong>3 personnes</strong></div>
+      <div class="chip"><span>Budget/j</span><strong>50–100 €</strong></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── INTRO ─────────────────────────────────────────────────── -->
+<section class="section section-sand rev">
+  <div class="sec-header">
+    <span class="stag">Notre itinéraire</span>
+    <h2 class="sh2">La grande île<br>de la Méditerranée</h2>
+  </div>
+  <p class="intro-text">La Crète n'est pas une île ordinaire — c'est une civilisation à part entière, la plus ancienne d'Europe. En 7 jours depuis notre base fixe à Rethymnon, nous traversons l'île d'est en ouest : palais minoens, gorges, lagunes rosées, villages de pêcheurs et une matinée à observer des tortues Caretta caretta en mer.</p>
+  <div class="stats-row">
+    <div class="stat-box"><span class="n">7</span><span class="l">Jours</span></div>
+    <div class="stat-box"><span class="n">14</span><span class="l">Sites</span></div>
+    <div class="stat-box"><span class="n">3</span><span class="l">Plages</span></div>
+    <div class="stat-box"><span class="n">🐢</span><span class="l">Bateau</span></div>
+  </div>
+  <div class="base-banner">
+    <h3>📍 Base fixe — Rethymnon</h3>
+    <div class="base-distances">
+      <span class="dist-pill">1h → Héraklion</span>
+      <span class="dist-pill">1h → Chania</span>
+      <span class="dist-pill">1h30 → Élounda</span>
+      <span class="dist-pill">1h45 → Élafonissi</span>
+      <span class="dist-pill">1h → Gorges Samaria</span>
+    </div>
+  </div>
+</section>
+
+<!-- ── MAP ───────────────────────────────────────────────────── -->
+<section class="section section-dark rev">
+  <div class="sec-header">
+    <span class="stag stag-light">Carte du circuit</span>
+    <h2 class="sh2 sh2-white">Tous nos sites<br>sur la carte</h2>
+  </div>
+  <div id="map"></div>
+  <div class="map-legend">
+    <div class="ml"><div class="ml-dot" style="background:#E05C3A"></div>J1 Rethymnon</div>
+    <div class="ml"><div class="ml-dot" style="background:#0E6BA8"></div>J2 Bateau+Lac</div>
+    <div class="ml"><div class="ml-dot" style="background:#5C6E3A"></div>J3 Chania</div>
+    <div class="ml"><div class="ml-dot" style="background:#A8429A"></div>J4 Lagunes</div>
+    <div class="ml"><div class="ml-dot" style="background:#C07830"></div>J5 Gorges</div>
+    <div class="ml"><div class="ml-dot" style="background:#208070"></div>J6 Héraklion</div>
+    <div class="ml"><div class="ml-dot" style="background:#B02020"></div>J7 Spinalonga</div>
+  </div>
+</section>
+
+<!-- ── DAYS ──────────────────────────────────────────────────── -->
+<div class="tabs-wrapper">
+  <div class="tabs-scroll">
+    <button class="tab-btn active" onclick="showDay(1,this)">Jour 1</button>
+    <button class="tab-btn" onclick="showDay(2,this)">Jour 2</button>
+    <button class="tab-btn" onclick="showDay(3,this)">Jour 3</button>
+    <button class="tab-btn" onclick="showDay(4,this)">Jour 4</button>
+    <button class="tab-btn" onclick="showDay(5,this)">Jour 5</button>
+    <button class="tab-btn" onclick="showDay(6,this)">Jour 6</button>
+    <button class="tab-btn" onclick="showDay(7,this)">Jour 7</button>
+  </div>
+</div>
+
+<div class="days-section">
+
+  <!-- J1 -->
+  <div class="day-block active" id="day-1">
+    <div class="day-header">
+      <span class="day-badge" style="background:#E05C3A">J1</span>
+      <h3 class="day-title">Rethymnon — Arrivée</h3>
+    </div>
+    <p class="day-zone">📍 Local · 0 km · Pas de voiture</p>
+    <div class="photo-single">
+      <img src="https://lh3.googleusercontent.com/place-photos/AJRVUZMSnOigZsB5XOD1zgv_XDiUucb9e6TM8-CpqhuTK9L0SliG5hbf0olyCXFE12kPzH_EXdzxtjusfZxWwfc4flqvDXiqLNl1E6xnoNTELBHtX6001RrAyFH3-rsCzJiI=s800-w600-h600" alt="Fortezza Rethymnon" loading="lazy">
+      <div class="photo-cap"><strong>Fortezza de Rethymnon</strong><span>Vue panoramique 360° sur la mer Égée · 5 €/pers</span></div>
+    </div>
+    <p class="day-desc">Journée d'arrivée en douceur. La Fortezza vénitienne au coucher du soleil offre une vue à 360° sur la mer. Ensuite, ruelles médiévales, minarets ottomans, port vénitien animé. Première soirée crétoise sur les quais.</p>
+    <div class="spots">
+      <div class="spot"><div class="spot-ico ic-c">🏰</div><div class="spot-info"><strong>Fortezza de Rethymnon</strong><span>5 €/pers · 45 min · Ouvre à 8h · Vue mer</span></div></div>
+      <div class="spot"><div class="spot-ico ic-c">🏛️</div><div class="spot-info"><strong>Vieille ville vénitienne</strong><span>Ruelles, minarets, port · Entrée libre</span></div></div>
+      <div class="spot"><div class="spot-ico ic-f">🍽️</div><div class="spot-info"><strong>Dîner port de Rethymnon</strong><span>Langoustines, dakos, vin crétois · Avli ou Veneto</span></div></div>
+    </div>
+    <div class="tip"><strong>💡 À faire ce soir :</strong> Réserver le tour bateau du J2 sur happycruisesrethymno.gr — les départs matinaux se remplissent vite.</div>
+    <div class="day-nav">
+      <button class="nav-btn" disabled>← Précédent</button>
+      <button class="nav-btn next" onclick="showDay(2,document.querySelectorAll('.tab-btn')[1])">Jour 2 →</button>
+    </div>
+  </div>
+
+  <!-- J2 -->
+  <div class="day-block" id="day-2">
+    <div class="day-header">
+      <span class="day-badge" style="background:#0E6BA8">J2</span>
+      <h3 class="day-title">Tour bateau 🐢 & Lac Kournas</h3>
+    </div>
+    <p class="day-zone">📍 Centre-ouest · ~60 km · Départ 9h</p>
+    <div class="photo-gallery">
+      <div class="photo-main">
+        <img src="https://images.unsplash.com/photo-1559827291-72ee739d0d9a?w=600&q=80" alt="Tortue Caretta" loading="lazy">
+        <div class="photo-cap"><strong>Tortues Caretta caretta</strong><span>Croisière 4h · tortues + dauphins</span></div>
+      </div>
+      <div class="photo-side">
+        <div class="photo-side-item">
+          <img src="https://lh3.googleusercontent.com/place-photos/AJRVUZOqx6i81VcrPtXmI2TNhF0STu7CYoS8vUFBkN8AK7vaITcViGF-Zw85zKPMbHo7_v8tk3nIxHkefsfWUNwLHlBQhaK51J_eT914yKFhESYDw6L9g-V48geSioZBj2yEytr43MTT7OJHHAL9Z_c=s400-w300-h300" alt="Lac Kournas" loading="lazy">
+          <div class="photo-cap"><strong>Lac Kournas</strong><span>Eau douce · tortues</span></div>
+        </div>
+        <div class="photo-side-item">
+          <img src="https://lh3.googleusercontent.com/place-photos/AJRVUZNQ6cX27kZOH1XusRofvzChCXXUXYgMCh-YpkKnavyAqb6_9b8_PnOwZjeG9u_YOuoVjZ7Wt3V62FKq4l-dSXTzmB2OZM8DmGxTrA2u-hbnluZsmgyir6KutFZq-hU2a7L2keQvT5OFF9bLGYk=s400-w300-h300" alt="Taverne lac" loading="lazy">
+          <div class="photo-cap"><strong>Taverne du lac</strong><span>Vue montagne</span></div>
+        </div>
+      </div>
+    </div>
+    <p class="day-desc">La journée la plus mémorable. 4h en mer : tortues Caretta caretta à la surface, dauphins dans le sillage, baignade à 26°C. L'après-midi, le seul lac d'eau douce de Crète — avec ses propres tortues.</p>
+    <div class="spots">
+      <div class="spot"><div class="spot-ico ic-s">⛵</div><div class="spot-info"><strong>Croisière tortues & dauphins</strong><span>Départ 9h · 4h · 35–45 €/pers · Happy Cruises</span></div></div>
+      <div class="spot"><div class="spot-ico ic-n">🦋</div><div class="spot-info"><strong>Lac Kournas</strong><span>Pédalo 15 €/h · Nage avec les tortues · 30 min</span></div></div>
+      <div class="spot"><div class="spot-ico ic-f">🍽️</div><div class="spot-info"><strong>Taverne du lac</strong><span>Agneau anticristo · vue montagne · cuisine crétoise</span></div></div>
+    </div>
+    <div class="tip"><strong>⚠️ Réserver AVANT le départ :</strong> happycruisesrethymno.gr · Crème solaire 50+ obligatoire.</div>
+    <div class="day-nav">
+      <button class="nav-btn" onclick="showDay(1,document.querySelectorAll('.tab-btn')[0])">← Jour 1</button>
+      <button class="nav-btn next" onclick="showDay(3,document.querySelectorAll('.tab-btn')[2])">Jour 3 →</button>
+    </div>
+  </div>
+
+  <!-- J3 -->
+  <div class="day-block" id="day-3">
+    <div class="day-header">
+      <span class="day-badge" style="background:#5C6E3A">J3</span>
+      <h3 class="day-title">Chania & Falassarna</h3>
+    </div>
+    <p class="day-zone">📍 Ouest · ~160 km A/R · Route côtière</p>
+    <div class="photo-gallery">
+      <div class="photo-main">
+        <img src="https://lh3.googleusercontent.com/place-photos/AJRVUZNSUjH2Z6klq0Hu2GviG6TjSOH53ii2K-zesTMjEQM4RNaW9gYcGWaL9K_7pKI9HpE7BEa-fQ-oI-Kq7JLHfA_AC4k0pSrY8CufNDz3OvCGMi5J1mbGnwM8iLggnDc_LpGXKxR24Uk4jrOHzJY=s600-w400-h600" alt="Port Chania" loading="lazy">
+        <div class="photo-cap"><strong>Port vénitien Chania</strong><span>⭐ 4,8/5 · 40 000 avis</span></div>
+      </div>
+      <div class="photo-side">
+        <div class="photo-side-item">
+          <img src="https://lh3.googleusercontent.com/place-photos/AJRVUZNHmNiz_kBl4yZFSNtrXdMmgpu8voDu0c4AiXbrA9_90qkbyAYCWxurjzE5TfGEsCu47kMbneVWaZq2xri-Nt4EtF_5-5IT0noNO-Axl7NWrtzzNSkMA8NZErXcDLmcEEy72eQyzJVsNbba=s400-w300-h300" alt="Phare Chania" loading="lazy">
+          <div class="photo-cap"><strong>Le phare</strong><span>Emblème de Chania</span></div>
+        </div>
+        <div class="photo-side-item">
+          <img src="https://lh3.googleusercontent.com/place-photos/AJRVUZNSYP4ulQjjA66f8dG-z1GEuf8AwID4vgQZ8vyMytu1JZbrWFerooNtXAr9wh6bnTiny1nKIAuTTsW2sO3hWu9wdt9WO6AkQslTDCtGVDiT1es9Qaw5Ye4dv-2laB2v9LslOtipwi7iMVqluw=s400-w300-h300" alt="Falassarna" loading="lazy">
+          <div class="photo-cap"><strong>Falassarna</strong><span>Eau cristalline</span></div>
+        </div>
+      </div>
+    </div>
+    <p class="day-desc">Chania, la plus belle ville de Crète — son port vénitien noté 4,8/5 est spectaculaire. Médina ottomane, phare, arsenal. L'après-midi : Falassarna, une des eaux les plus cristallines de Méditerranée, parfaite pour le snorkeling.</p>
+    <div class="spots">
+      <div class="spot"><div class="spot-ico ic-c">⚓</div><div class="spot-info"><strong>Port vénitien de Chania</strong><span>⭐ 4,8/5 · Phare, médina, arsenal · Entrée libre</span></div></div>
+      <div class="spot"><div class="spot-ico ic-c">🕌</div><div class="spot-info"><strong>Médina & quartier ottoman</strong><span>Marché couvert, mosquée Küçük Hasan · Libre</span></div></div>
+      <div class="spot"><div class="spot-ico ic-b">🏖️</div><div class="spot-info"><strong>Plage de Falassarna</strong><span>⭐ 4,7/5 · Eau cristalline · Snorkeling · 45 min</span></div></div>
+    </div>
+    <div class="tip"><strong>💡 Déjeuner :</strong> To Maridaki sur le port de Chania (meilleure taverne poisson). Masque + tuba indispensables à Falassarna.</div>
+    <div class="day-nav">
+      <button class="nav-btn" onclick="showDay(2,document.querySelectorAll('.tab-btn')[1])">← Jour 2</button>
+      <button class="nav-btn next" onclick="showDay(4,document.querySelectorAll('.tab-btn')[3])">Jour 4 →</button>
+    </div>
+  </div>
+
+  <!-- J4 -->
+  <div class="day-block" id="day-4">
+    <div class="day-header">
+      <span class="day-badge" style="background:#A8429A">J4</span>
+      <h3 class="day-title">Élafonissi & Balos 🌊</h3>
+    </div>
+    <p class="day-zone">📍 Extrême ouest · ⚠️ DÉPART 7h30</p>
+    <div class="photo-gallery">
+      <div class="photo-main">
+        <img src="https://lh3.googleusercontent.com/place-photos/AJRVUZP_ymcANHe0CGjpc48vP-5_2cd50rZ246cNHH9Rj55zqjkpX4RVvfhR2lBn-cTQQJBx_MXyYXJN6HGBbZZeIkHHiuO931RepyVKWNa5p8YivEEo7VA1hdtm-SLuQCwxdENMC1sFHmgheKb6jQ=s600-w400-h600" alt="Élafonissi sable rose" loading="lazy">
+        <div class="photo-cap"><strong>Élafonissi</strong><span>Sable rosé · lagune peu profonde</span></div>
+      </div>
+      <div class="photo-side">
+        <div class="photo-side-item">
+          <img src="https://lh3.googleusercontent.com/place-photos/AJRVUZPUAPlcT_5xq8bpNX3Hja_i-B-mFuoD5m3lg5iWVUwfOCwjARADwNn8dPTHQcmg0BeAc7fWfpvzwUYunc2wG_hzic-Fss8NhaI4S5gkfq-MCoSU_lIK4ccMBWXbVhP3eJ1K3jg0_IE1Wl-6DnY=s400-w300-h300" alt="Balos lagon" loading="lazy">
+          <div class="photo-cap"><strong>Lagon de Balos</strong><span>⭐ 4,7/5</span></div>
+        </div>
+        <div class="photo-side-item">
+          <img src="https://lh3.googleusercontent.com/place-photos/AJRVUZNx4rhMLcdGLeJru72GOCtvUqFqdVluhs6u2-IIgmGYi7d1FIHL7NnaVyEZ6Q9ht7mgQT9X8edrGeiaPAPuky_ZeQjN_7-T4GqsZZCT4xZCE2mAjs8crc83nV9IYBiwn22Y_1OnK9qCE9xUjw=s400-w300-h300" alt="Balos eau turquoise" loading="lazy">
+          <div class="photo-cap"><strong>Eau irréelle</strong><span>Couleurs uniques</span></div>
+        </div>
+      </div>
+    </div>
+    <p class="day-desc">La journée la plus photogénique. Élafonissi le matin : sable rosé, eau turquoise peu profonde. Puis ferry pour Balos : lagon aux couleurs irréelles. Deux sites parmi les plus beaux de Méditerranée, à 30 km l'un de l'autre.</p>
+    <div class="spots">
+      <div class="spot"><div class="spot-ico ic-b">🌸</div><div class="spot-info"><strong>Élafonissi</strong><span>Arriver avant 9h · Sable rosé · Gratuit · ⭐ 4,6/5</span></div></div>
+      <div class="spot"><div class="spot-ico ic-s">⛴️</div><div class="spot-info"><strong>Ferry Kissamos → Balos</strong><span>A/R ~1h30 · ~25 €/pers · Dernier retour ~17h</span></div></div>
+      <div class="spot"><div class="spot-ico ic-f">🐟</div><div class="spot-info"><strong>Déjeuner à Kissamos</strong><span>Poulpe grillé · entre les deux sites</span></div></div>
+    </div>
+    <div class="tip"><strong>⚠️ CRITIQUE :</strong> Dernier ferry retour de Balos ~17h. Vérifier les horaires exacts sur place à Kissamos.</div>
+    <div class="day-nav">
+      <button class="nav-btn" onclick="showDay(3,document.querySelectorAll('.tab-btn')[2])">← Jour 3</button>
+      <button class="nav-btn next" onclick="showDay(5,document.querySelectorAll('.tab-btn')[4])">Jour 5 →</button>
+    </div>
+  </div>
+
+  <!-- J5 -->
+  <div class="day-block" id="day-5">
+    <div class="day-header">
+      <span class="day-badge" style="background:#C07830">J5</span>
+      <h3 class="day-title">Gorges d'Imbros & Arkadi</h3>
+    </div>
+    <p class="day-zone">📍 Sud + Centre · ~130 km</p>
+    <div class="photo-gallery">
+      <div class="photo-main">
+        <img src="https://lh3.googleusercontent.com/place-photos/AJRVUZM5MCriUyOrBrMX-bkXcSWm0LVdrwJEGObdFfBckLfQBiWaHkMSAMrR0m0UAeOj9sLn8HGkiTvakNYAsvwC23OjGVhLX7GwvoEwdxdu40MJWS1M3O4N99q1OQj70EiNuQYRu-vBwEq4IO5H4A=s600-w400-h600" alt="Gorges Imbros" loading="lazy">
+        <div class="photo-cap"><strong>Gorges d'Imbros</strong><span>8 km · 2h30 · Parois de 300 m</span></div>
+      </div>
+      <div class="photo-side">
+        <div class="photo-side-item">
+          <img src="https://lh3.googleusercontent.com/place-photos/AJRVUZNWKTYdRwoBtb_ySKSjzsWQUygPIKccWbJWT_8OOxDTnp65A4vfFgt3mUR30iAJisgAqWTek7m45r4_e5u97NlY2LKTzdPKF77ChyrteBV0a8P9q3c5jc2R6oO1uNpMRHbC83bf9kg41nn8ag=s400-w300-h300" alt="Monastère Arkadi" loading="lazy">
+          <div class="photo-cap"><strong>Monastère Arkadi</strong><span>⭐ 4,7/5</span></div>
+        </div>
+        <div class="photo-side-item">
+          <img src="https://lh3.googleusercontent.com/place-photos/AJRVUZP-HBQpZ8P0sPrA6_iQGnWD3ZNH2jLoNIlMwE3-gDwhFu54VBD_ZaA0KJx8i_kEei-AkjdMMZfZivTS1EgX2lDbvPoBEisr3f-zFw8FjL7j_oUTV0Za3dm_Vu89IM-JT6CtIE1jqxO2P3EDb3U=s400-w300-h300" alt="Arkadi cour" loading="lazy">
+          <div class="photo-cap"><strong>La cour</strong><span>Résistance 1866</span></div>
+        </div>
+      </div>
+    </div>
+    <p class="day-desc">Les gorges d'Imbros : 8 km de descente entre des parois de 300 m, accessible à tous. Spectaculaire sans être épuisant. L'après-midi, le Monastère Arkadi — 1866, résistance crétoise contre les Ottomans. Architecture baroque émouvante.</p>
+    <div class="spots">
+      <div class="spot"><div class="spot-ico ic-n">🏔️</div><div class="spot-info"><strong>Gorges d'Imbros</strong><span>8 km · 2h30 · 5 €/pers · Chaussures fermées</span></div></div>
+      <div class="spot"><div class="spot-ico ic-f">🦞</div><div class="spot-info"><strong>Déjeuner Chora Sfakion</strong><span>Village de pêcheurs en fin de gorge · face à la mer</span></div></div>
+      <div class="spot"><div class="spot-ico ic-c">⛪</div><div class="spot-info"><strong>Monastère Arkadi</strong><span>Entrée libre · Musée · Ouvert 9h–19h · ⭐ 4,7/5</span></div></div>
+    </div>
+    <div class="tip"><strong>💡 Logistique :</strong> Garer une voiture en bas des gorges avant de partir. Sinon taxi 5 €/pers. Prévoir 1,5L d'eau/pers.</div>
+    <div class="day-nav">
+      <button class="nav-btn" onclick="showDay(4,document.querySelectorAll('.tab-btn')[3])">← Jour 4</button>
+      <button class="nav-btn next" onclick="showDay(6,document.querySelectorAll('.tab-btn')[5])">Jour 6 →</button>
+    </div>
+  </div>
+
+  <!-- J6 -->
+  <div class="day-block" id="day-6">
+    <div class="day-header">
+      <span class="day-badge" style="background:#208070">J6</span>
+      <h3 class="day-title">Héraklion — Civilisation minoenne</h3>
+    </div>
+    <p class="day-zone">📍 Est · 1h15 · ⚠️ Pas le mercredi matin</p>
+    <div class="photo-gallery">
+      <div class="photo-main">
+        <img src="https://lh3.googleusercontent.com/place-photos/AJRVUZNCOEMsNStozs_m6X9jC6Nto4YcoTsJ5y3DMsCmJ0906E-DdK0ZajwJtszSrzW4mHqBsF39UCJh-bAutVYLthO8ZqZFXmzM_rkcO6zKIUZQwTY11A1zK22gHj5lT45mJNexdC_lzcuYCi0PZps=s600-w400-h600" alt="Musée Héraklion" loading="lazy">
+        <div class="photo-cap"><strong>Musée Archéologique</strong><span>⭐ 4,7/5 · 34 000 avis</span></div>
+      </div>
+      <div class="photo-side">
+        <div class="photo-side-item">
+          <img src="https://lh3.googleusercontent.com/place-photos/AJRVUZM77X1boFbWyGEipshDo2bUiaNH3s846kuONZwHq7lGD8W0MORU1qFUit2mBbNdiYaX5OEKDDfefIgie7EftZCN6Y4ALGoFD-ZF1fF-jy2yBVHlAq7H6Nv6YKj8rKCSsojrJ74ZCDzK2F6VLw=s400-w300-h300" alt="Knossos" loading="lazy">
+          <div class="photo-cap"><strong>Knossos</strong><span>–1700 av. J.-C.</span></div>
+        </div>
+        <div class="photo-side-item">
+          <img src="https://lh3.googleusercontent.com/place-photos/AJRVUZOfT2uGaqEPvxk1TK1hk8r_kIH3S5U_Acy_-oUz5wP_jNzjriMox0k2NHu7-FX093sjwM4hS6OtTJrXjhusOcG4NaEC2O6oX4aCJ7yjelzM7oNn-UyKvJPZfOivE_EHT0qyTCYDDnRAfG9swg=s400-w300-h300" alt="Phaistos" loading="lazy">
+          <div class="photo-cap"><strong>Option : Phaistos</strong><span>Zéro foule</span></div>
+        </div>
+      </div>
+    </div>
+    <p class="day-desc">La Crète est le berceau de la première grande civilisation européenne — les Minoens, 3000 ans avant J.-C. Le Musée d'Héraklion abrite les plus belles pièces au monde. Puis Knossos : le palais du Minotaure, premiers systèmes de plomberie d'Europe.</p>
+    <div class="spots">
+      <div class="spot"><div class="spot-ico ic-c">🏺</div><div class="spot-info"><strong>Musée Archéologique</strong><span>⭐ 4,7/5 · 2h min · 12 € · ⚠️ Fermé mer. matin</span></div></div>
+      <div class="spot"><div class="spot-ico ic-c">🏛️</div><div class="spot-info"><strong>Palais de Knossos</strong><span>Guide recommandé · 2h30 · 15 € · Réserver en ligne</span></div></div>
+      <div class="spot"><div class="spot-ico ic-c">🗿</div><div class="spot-info"><strong>Option : Phaistos</strong><span>+1h · Zéro foule · Vue panoramique · 8 €</span></div></div>
+    </div>
+    <div class="tip"><strong>💡 Conseil :</strong> Acheter billets Knossos en ligne (file d'attente énorme en été). Y aller à 8h pour la fraîcheur et la tranquillité.</div>
+    <div class="day-nav">
+      <button class="nav-btn" onclick="showDay(5,document.querySelectorAll('.tab-btn')[4])">← Jour 5</button>
+      <button class="nav-btn next" onclick="showDay(7,document.querySelectorAll('.tab-btn')[6])">Jour 7 →</button>
+    </div>
+  </div>
+
+  <!-- J7 -->
+  <div class="day-block" id="day-7">
+    <div class="day-header">
+      <span class="day-badge" style="background:#B02020">J7</span>
+      <h3 class="day-title">Élounda & Spinalonga</h3>
+    </div>
+    <p class="day-zone">📍 Est lointain · 1h45 · Grand final</p>
+    <div class="photo-gallery">
+      <div class="photo-main">
+        <img src="https://lh3.googleusercontent.com/place-photos/AJRVUZOCLIohYAQLk5j9DW5dCSwt1Xd9zTk2zNiP0EYgOZlkctVTvECLLbGLVw9kZqYJbxalV45tslGXVTtXrh_54JwHeQDrvwE4FI-ofX13H_D_nzQVjP-HXT6sgH4pC7yjJcfrtHccjgW6_BGuwJU=s600-w400-h600" alt="Spinalonga" loading="lazy">
+        <div class="photo-cap"><strong>Spinalonga</strong><span>Forteresse · Colonie lépreux 1957</span></div>
+      </div>
+      <div class="photo-side">
+        <div class="photo-side-item">
+          <img src="https://lh3.googleusercontent.com/place-photos/AJRVUZP24jF8P4BKMuFAzxe2UhVCG59c2mVS27buupE6emtYbHjhyrxgRWSpij1I32BEBEIPxOM5byk1BZCIJzQbZxDB58dqf2yLlr7XkAVVir6Z_99hhA-gAsPiOtnz1ZngpjCVC0RseDQRMgdVmQ=s400-w300-h300" alt="Élounda lagon" loading="lazy">
+          <div class="photo-cap"><strong>Élounda</strong><span>Lagon turquoise</span></div>
+        </div>
+        <div class="photo-side-item">
+          <img src="https://lh3.googleusercontent.com/place-photos/AJRVUZMpIuiFV41ngj8Z6q4KP25mK0MFIhHpEhndqjD-BZKLipFXVDOvpeIc8g8Hqb8MWvTQ_36qtxL3vFr27-58bOWUQn4aIjfmdY7CYjOWHD3UKxudAWk2CUf5Mg2hI9lyZTiYwVZ-HEw7-teVi4s=s400-w300-h300" alt="Lac Voulismeni" loading="lazy">
+          <div class="photo-cap"><strong>Lac Voulismeni</strong><span>48 m profondeur</span></div>
+        </div>
+      </div>
+    </div>
+    <p class="day-desc">Grand final à l'est. Élounda, le village de pêcheurs le plus séduisant de Crète avec son lagon. Ferry pour Spinalonga — dernière colonie de lépreux d'Europe, fermée en 1957. Retour via Agios Nikolaos et son lac légendaire.</p>
+    <div class="spots">
+      <div class="spot"><div class="spot-ico ic-b">🌊</div><div class="spot-info"><strong>Élounda</strong><span>Village pittoresque · lagon · déjeuner Ferryman Taverna</span></div></div>
+      <div class="spot"><div class="spot-ico ic-c">🏰</div><div class="spot-info"><strong>Spinalonga</strong><span>Ferry 15 min · 20 €/pers · 1h30 · ⭐ 4,6/5</span></div></div>
+      <div class="spot"><div class="spot-ico ic-n">💧</div><div class="spot-info"><strong>Lac Voulismeni · Agios Nikolaos</strong><span>48 m de profondeur · Terrasse apéro · ⭐ 4,7/5</span></div></div>
+    </div>
+    <div class="tip"><strong>💡 Conseil :</strong> Réserver Spinalonga en ligne. Ferry depuis Élounda plutôt que Plaka — moins de monde, même prix (~15 €).</div>
+    <div class="day-nav">
+      <button class="nav-btn" onclick="showDay(6,document.querySelectorAll('.tab-btn')[5])">← Jour 6</button>
+      <button class="nav-btn" disabled>Fin du séjour 🌊</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- ── RESTOS ─────────────────────────────────────────────────── -->
+<section class="restos-section rev">
+  <div class="sec-header">
+    <span class="stag stag-light">La table crétoise</span>
+    <h2 class="sh2 sh2-white">Les meilleures<br>tables de l'île</h2>
+  </div>
+
+  <div class="resto-card">
+    <div class="resto-img"><img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=600&q=80" alt="Avli" loading="lazy"></div>
+    <div class="resto-body">
+      <p class="resto-loc">📍 Rethymnon</p>
+      <h3 class="resto-name">Avli Restaurant</h3>
+      <p class="resto-desc">La plus belle cour vénitienne du XVIème siècle. Cuisine crétoise moderne, cave à vin exceptionnelle. <strong>Réserver absolument.</strong></p>
+      <div class="resto-foot"><span class="resto-price">€€€ · 35–55 €/pers</span><span class="resto-stars">★★★★★</span></div>
+    </div>
+  </div>
+
+  <div class="resto-card">
+    <div class="resto-img"><img src="https://images.unsplash.com/photo-1551218808-94e220e084d2?w=600&q=80" alt="Veneto" loading="lazy"></div>
+    <div class="resto-body">
+      <p class="resto-loc">📍 Rethymnon — Port</p>
+      <h3 class="resto-name">Veneto</h3>
+      <p class="resto-desc">Terrasse sur le port vénitien. Poulpe grillé et saganaki incontournables. Vue sur le phare ottoman.</p>
+      <div class="resto-foot"><span class="resto-price">€€ · 20–35 €/pers</span><span class="resto-stars">★★★★☆</span></div>
+    </div>
+  </div>
+
+  <div class="resto-card">
+    <div class="resto-img"><img src="https://images.unsplash.com/photo-1498654896293-37aacf113fd9?w=600&q=80" alt="To Maridaki" loading="lazy"></div>
+    <div class="resto-body">
+      <p class="resto-loc">📍 Chania — Port vénitien</p>
+      <h3 class="resto-name">To Maridaki</h3>
+      <p class="resto-desc">Meilleure taverne de poisson de Chania. Pêche du jour au tableau noir. Tartare de thon, crevettes à l'ouzo.</p>
+      <div class="resto-foot"><span class="resto-price">€€ · 25–40 €/pers</span><span class="resto-stars">★★★★★</span></div>
+    </div>
+  </div>
+
+  <div class="resto-card">
+    <div class="resto-img"><img src="https://images.unsplash.com/photo-1559339352-11d035aa65de?w=600&q=80" alt="Peskesi" loading="lazy"></div>
+    <div class="resto-body">
+      <p class="resto-loc">📍 Héraklion</p>
+      <h3 class="resto-name">Peskesi</h3>
+      <p class="resto-desc">Recettes de grand-mère, produits bio locaux. Le dakos au fromage crétois est légendaire. La Crète authentique.</p>
+      <div class="resto-foot"><span class="resto-price">€€ · 20–35 €/pers</span><span class="resto-stars">★★★★★</span></div>
+    </div>
+  </div>
+
+  <div class="resto-card">
+    <div class="resto-img"><img src="https://images.unsplash.com/photo-1467003909585-2f8a72700288?w=600&q=80" alt="Ferryman" loading="lazy"></div>
+    <div class="resto-body">
+      <p class="resto-loc">📍 Élounda</p>
+      <h3 class="resto-name">Ferryman Taverna</h3>
+      <p class="resto-desc">Vue directe sur Spinalonga. Mezze maison, poisson grillé, fromages crétois. Simple, généreux, authentique.</p>
+      <div class="resto-foot"><span class="resto-price">€€ · 18–28 €/pers</span><span class="resto-stars">★★★★☆</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── PRACTICAL ───────────────────────────────────────────────── -->
+<section class="prac-section rev">
+  <div class="sec-header">
+    <span class="stag">Infos pratiques</span>
+    <h2 class="sh2">Avant de partir</h2>
+  </div>
+  <div class="prac-card">
+    <span class="prac-ico">🚗</span>
+    <h4>Voiture de location</h4>
+    <ul>
+      <li>Réserver 2–3 mois à l'avance</li>
+      <li>SUV / crossover conseillé</li>
+      <li>4x4 obligatoire pour Balos</li>
+      <li>Budget ~40–60 €/j</li>
+    </ul>
+  </div>
+  <div class="prac-card">
+    <span class="prac-ico">🎟️</span>
+    <h4>À réserver avant le départ</h4>
+    <ul>
+      <li>Tour bateau (Happy Cruises)</li>
+      <li>Knossos (file interminable en été)</li>
+      <li>Spinalonga (20 €/pers)</li>
+      <li>Ferry Balos depuis Kissamos</li>
+      <li>Avli Restaurant (Rethymnon)</li>
+    </ul>
+  </div>
+  <div class="prac-card">
+    <span class="prac-ico">☀️</span>
+    <h4>Climat & bons réflexes</h4>
+    <ul>
+      <li>Juin–sept : 30–38°C</li>
+      <li>Crème solaire 50+ indispensable</li>
+      <li>Départs tôt (7h30–8h)</li>
+      <li>Cash pour les tavernes locales</li>
+      <li>Urgences : 112</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ── BUDGET ──────────────────────────────────────────────────── -->
+<section class="budget-section rev">
+  <div class="sec-header">
+    <span class="stag">Estimation financière</span>
+    <h2 class="sh2">Budget 3 personnes</h2>
+  </div>
+  <table class="budget-table">
+    <tr><td>Voiture de location (7j)</td><td>350–450 €</td></tr>
+    <tr><td>Carburant</td><td>80–120 €</td></tr>
+    <tr><td>Entrées sites (3 pers.)</td><td>180–220 €</td></tr>
+    <tr><td>Tour bateau tortues</td><td>120–140 €</td></tr>
+    <tr><td>Ferry Balos (3 pers.)</td><td>70–80 €</td></tr>
+    <tr><td>Repas (7j · 25 €/pers/j)</td><td>500–700 €</td></tr>
+    <tr><td>Imprévus</td><td>100–150 €</td></tr>
+    <tr class="tot"><td>Total hors hébergement</td><td>1 400–1 800 €</td></tr>
+  </table>
+  <div class="budget-note">
+    <h3>Hébergement à Rethymnon</h3>
+    <p>80–200 €/nuit selon standing. Booking.com, noter 8+ avec piscine.</p>
+    <ul>
+      <li>Quartier Fortezza — vues mer</li>
+      <li>Bord de mer — plage à pied</li>
+      <li>Vieille ville — charme & restos</li>
+      <li>Réserver 3–4 mois avant en été</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ── FOOTER ──────────────────────────────────────────────────── -->
+<footer class="footer">
+  <h2>Bonne route en <em>Crète</em> !</h2>
+  <p>7 jours · 3 personnes · Base Rethymnon · 14 sites · 1 tour bateau 🐢</p>
+  <p style="margin-top:8px;font-size:11px">Guide préparé avec soin · Juin 2026</p>
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+// ── TABS ────────────────────────────────────────────────────────
+function showDay(num, btn) {
+  document.querySelectorAll('.day-block').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('day-' + num).classList.add('active');
+  btn.classList.add('active');
+  btn.scrollIntoView({behavior:'smooth', block:'nearest', inline:'center'});
+  document.querySelector('.tabs-wrapper').scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+// ── REVEAL ──────────────────────────────────────────────────────
+const obs = new IntersectionObserver(es => es.forEach(e => {
+  if(e.isIntersecting){ e.target.classList.add('vis'); obs.unobserve(e.target); }
+}), {threshold: 0.08});
+document.querySelectorAll('.rev').forEach(el => obs.observe(el));
+
+// ── MAP ─────────────────────────────────────────────────────────
+const dayColors = {1:'#E05C3A',2:'#0E6BA8',3:'#5C6E3A',4:'#A8429A',5:'#C07830',6:'#208070',7:'#B02020'};
+const dayLabels = {1:'J1 Rethymnon',2:'J2 Bateau+Lac',3:'J3 Chania',4:'J4 Lagunes',5:'J5 Gorges',6:'J6 Héraklion',7:'J7 Spinalonga'};
+
+const places = [
+  {name:'Fortezza de Rethymnon',lat:35.3719817,lng:24.4711202,day:1,photo:'https://lh3.googleusercontent.com/place-photos/AJRVUZMSnOigZsB5XOD1zgv_XDiUucb9e6TM8-CpqhuTK9L0SliG5hbf0olyCXFE12kPzH_EXdzxtjusfZxWwfc4flqvDXiqLNl1E6xnoNTELBHtX6001RrAyFH3-rsCzJiI=s300-w200-h150',info:'5 € · Vue panoramique'},
+  {name:'Tour bateau tortues',lat:35.3665,lng:24.4770,day:2,photo:'https://images.unsplash.com/photo-1559827291-72ee739d0d9a?w=300&q=70',info:'Caretta caretta · 4h · 35–45 €'},
+  {name:'Lac Kournas',lat:35.3303832,lng:24.2761982,day:2,photo:'https://lh3.googleusercontent.com/place-photos/AJRVUZOqx6i81VcrPtXmI2TNhF0STu7CYoS8vUFBkN8AK7vaITcViGF-Zw85zKPMbHo7_v8tk3nIxHkefsfWUNwLHlBQhaK51J_eT914yKFhESYDw6L9g-V48geSioZBj2yEytr43MTT7OJHHAL9Z_c=s300-w200-h150',info:'Seul lac eau douce · tortues'},
+  {name:'Port vénitien Chania',lat:35.5171655,lng:24.0175654,day:3,photo:'https://lh3.googleusercontent.com/place-photos/AJRVUZNSUjH2Z6klq0Hu2GviG6TjSOH53ii2K-zesTMjEQM4RNaW9gYcGWaL9K_7pKI9HpE7BEa-fQ-oI-Kq7JLHfA_AC4k0pSrY8CufNDz3OvCGMi5J1mbGnwM8iLggnDc_LpGXKxR24Uk4jrOHzJY=s300-w200-h150',info:'⭐ 4,8/5 · Entrée libre'},
+  {name:'Plage de Falassarna',lat:35.4919665,lng:23.5806621,day:3,photo:'https://lh3.googleusercontent.com/place-photos/AJRVUZNSYP4ulQjjA66f8dG-z1GEuf8AwID4vgQZ8vyMytu1JZbrWFerooNtXAr9wh6bnTiny1nKIAuTTsW2sO3hWu9wdt9WO6AkQslTDCtGVDiT1es9Qaw5Ye4dv-2laB2v9LslOtipwi7iMVqluw=s300-w200-h150',info:'Eau cristalline · snorkeling'},
+  {name:'Élafonissi',lat:35.2711801,lng:23.5412959,day:4,photo:'https://lh3.googleusercontent.com/place-photos/AJRVUZP_ymcANHe0CGjpc48vP-5_2cd50rZ246cNHH9Rj55zqjkpX4RVvfhR2lBn-cTQQJBx_MXyYXJN6HGBbZZeIkHHiuO931RepyVKWNa5p8YivEEo7VA1hdtm-SLuQCwxdENMC1sFHmgheKb6jQ=s300-w200-h150',info:'Sable rosé · Arriver avant 9h'},
+  {name:'Lagon de Balos',lat:35.579267,lng:23.5887205,day:4,photo:'https://lh3.googleusercontent.com/place-photos/AJRVUZPUAPlcT_5xq8bpNX3Hja_i-B-mFuoD5m3lg5iWVUwfOCwjARADwNn8dPTHQcmg0BeAc7fWfpvzwUYunc2wG_hzic-Fss8NhaI4S5gkfq-MCoSU_lIK4ccMBWXbVhP3eJ1K3jg0_IE1Wl-6DnY=s300-w200-h150',info:'Ferry ~25 €/pers · ⭐ 4,7/5'},
+  {name:"Gorges d'Imbros",lat:35.2541537,lng:24.1717431,day:5,photo:'https://lh3.googleusercontent.com/place-photos/AJRVUZM5MCriUyOrBrMX-bkXcSWm0LVdrwJEGObdFfBckLfQBiWaHkMSAMrR0m0UAeOj9sLn8HGkiTvakNYAsvwC23OjGVhLX7GwvoEwdxdu40MJWS1M3O4N99q1OQj70EiNuQYRu-vBwEq4IO5H4A=s300-w200-h150',info:'8 km · 2h30 · 5 €'},
+  {name:'Monastère Arkadi',lat:35.3098879,lng:24.6290416,day:5,photo:'https://lh3.googleusercontent.com/place-photos/AJRVUZNWKTYdRwoBtb_ySKSjzsWQUygPIKccWbJWT_8OOxDTnp65A4vfFgt3mUR30iAJisgAqWTek7m45r4_e5u97NlY2LKTzdPKF77ChyrteBV0a8P9q3c5jc2R6oO1uNpMRHbC83bf9kg41nn8ag=s300-w200-h150',info:'Entrée libre · ⭐ 4,7/5'},
+  {name:"Musée Archéologique d'Héraklion",lat:35.3389825,lng:25.1371419,day:6,photo:'https://lh3.googleusercontent.com/place-photos/AJRVUZNCOEMsNStozs_m6X9jC6Nto4YcoTsJ5y3DMsCmJ0906E-DdK0ZajwJtszSrzW4mHqBsF39UCJh-bAutVYLthO8ZqZFXmzM_rkcO6zKIUZQwTY11A1zK22gHj5lT45mJNexdC_lzcuYCi0PZps=s300-w200-h150',info:'⭐ 4,7/5 · ⚠️ Fermé mer. matin'},
+  {name:'Palais de Knossos',lat:35.2979569,lng:25.1627815,day:6,photo:'https://lh3.googleusercontent.com/place-photos/AJRVUZM77X1boFbWyGEipshDo2bUiaNH3s846kuONZwHq7lGD8W0MORU1qFUit2mBbNdiYaX5OEKDDfefIgie7EftZCN6Y4ALGoFD-ZF1fF-jy2yBVHlAq7H6Nv6YKj8rKCSsojrJ74ZCDzK2F6VLw=s300-w200-h150',info:'–1700 av. J.-C. · ⭐ 4,3/5'},
+  {name:'Élounda',lat:35.2613505,lng:25.7234164,day:7,photo:'https://lh3.googleusercontent.com/place-photos/AJRVUZP24jF8P4BKMuFAzxe2UhVCG59c2mVS27buupE6emtYbHjhyrxgRWSpij1I32BEBEIPxOM5byk1BZCIJzQbZxDB58dqf2yLlr7XkAVVir6Z_99hhA-gAsPiOtnz1ZngpjCVC0RseDQRMgdVmQ=s300-w200-h150',info:'Village pêcheurs · lagon'},
+  {name:'Spinalonga',lat:35.2973064,lng:25.7379145,day:7,photo:'https://lh3.googleusercontent.com/place-photos/AJRVUZOCLIohYAQLk5j9DW5dCSwt1Xd9zTk2zNiP0EYgOZlkctVTvECLLbGLVw9kZqYJbxalV45tslGXVTtXrh_54JwHeQDrvwE4FI-ofX13H_D_nzQVjP-HXT6sgH4pC7yjJcfrtHccjgW6_BGuwJU=s300-w200-h150',info:'20 €/pers · ⭐ 4,6/5'},
+  {name:'Lac Voulismeni',lat:35.190786,lng:25.7173914,day:7,photo:'https://lh3.googleusercontent.com/place-photos/AJRVUZMpIuiFV41ngj8Z6q4KP25mK0MFIhHpEhndqjD-BZKLipFXVDOvpeIc8g8Hqb8MWvTQ_36qtxL3vFr27-58bOWUQn4aIjfmdY7CYjOWHD3UKxudAWk2CUf5Mg2hI9lyZTiYwVZ-HEw7-teVi4s=s300-w200-h150',info:'48 m · ⭐ 4,7/5'}
+];
+
+window.addEventListener('load', () => {
+  const map = L.map('map', {zoomControl:false, scrollWheelZoom:false, tap:true})
+    .setView([35.25, 24.9], 7);
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{
+    attribution:'© OpenStreetMap, © CARTO', maxZoom:18
+  }).addTo(map);
+
+  places.forEach(p => {
+    const color = dayColors[p.day];
+    const icon = L.divIcon({
+      className:'',
+      html:`<div style="background:${color};width:22px;height:22px;border-radius:50%;border:2.5px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;font-size:9px;color:#fff;font-weight:700;">${p.day}</div>`,
+      iconSize:[22,22], iconAnchor:[11,11]
+    });
+    const popup = `<div style="font-family:sans-serif;width:180px;">
+      <img src="${p.photo}" style="width:100%;height:110px;object-fit:cover;display:block;margin-bottom:8px;border-radius:4px;" onerror="this.style.display='none'">
+      <div style="font-size:9px;color:${color};letter-spacing:1px;text-transform:uppercase;font-weight:700;margin-bottom:3px;">${dayLabels[p.day]}</div>
+      <strong style="font-size:12px;color:#1A1208;display:block;margin-bottom:3px;">${p.name}</strong>
+      <span style="font-size:10px;color:#8A7A6A;">${p.info}</span>
+    </div>`;
+    L.marker([p.lat, p.lng], {icon}).addTo(map).bindPopup(popup, {maxWidth:190});
+  });
+
+  // Base star
+  const star = L.divIcon({
+    className:'',
+    html:`<div style="background:#FFD700;width:26px;height:26px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 10px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;font-size:12px;">🏠</div>`,
+    iconSize:[26,26], iconAnchor:[13,13]
+  });
+  L.marker([35.3695613, 24.4727550], {icon:star}).addTo(map)
+    .bindPopup(`<div style="font-family:sans-serif;padding:4px;"><strong style="color:#C05C3A;font-size:12px;">Notre base</strong><br><span style="font-size:11px;color:#8A7A6A;">Rethymnon</span></div>`);
+});
+</script>
+</body>
+</html>
